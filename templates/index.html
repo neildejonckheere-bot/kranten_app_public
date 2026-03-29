@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Kranten Help programma</h1>
+    <hr>
+
+    <!--navigatie knoppen bovenaan de pagina-->
+    <a href="{{ url_for('index') }}"><button>Home</button></a>
+    <a href="{{ url_for('Geld') }}"><button>Geld</button></a>
+<a href="{{ url_for('Lijst_Klanten') }}"><button>Lijst_Klanten</button></a>
+    <a href="{{ url_for('Lijst_Kranten') }}"><button>Lijst_Kranten</button></a>
+    <a href="{{ url_for('PDF_Scan') }}"><button>PDF_Scan</button></a>
+    <a href="{{ url_for('Ronde_Weekdag') }}"><button>Ronde Weekdag</button></a>
+    <a href="{{ url_for('Ronde_Zaterdag') }}"><button>Ronde Zaterdag</button></a>
+
+
+
+
+
+</body>
+
+</html>

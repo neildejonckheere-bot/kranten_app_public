@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leveringen Bewerken</title>
+</head>
+<body>
+    <h1>Kranten Help programma</h1>
+    <hr>
+
+    <!--navigatie knoppen bovenaan de pagina-->
+    <a href="{{ url_for('index') }}"><button>Home</button></a>
+    <a href="{{ url_for('Geld') }}"><button>Geld</button></a>
+    <a href="{{ url_for('Lijst_Klanten') }}"><button>Lijst_Klanten</button></a>
+    <a href="{{ url_for('Lijst_Kranten') }}"><button>Lijst_Kranten</button></a>
+    <a href="{{ url_for('PDF_Scan') }}"><button>PDF_Scan</button></a>
+    <a href="{{ url_for('Ronde_Weekdag') }}"><button>Ronde Weekdag</button></a>
+    <a href="{{ url_for('Ronde_Zaterdag') }}"><button>Ronde Zaterdag</button></a>
+
+    <h1>Leveringen Bewerken</h1>
+    <hr>
+
+    <form action="/Geld/Edit/Opslaan" method="POST">
+
+        <button type="submit">Opslaan</button>
+        <a href="{{ url_for('Geld') }}"><button>Terug</button></a>
+        {% for week in weken %}
+        <h3>{{ week.iso_year }} - Week {{ week.iso_week }}</h3>
+        <table border="1" cellpadding="5">
+            <tr>
+                <th align="center">Dag</th>
+                <th align="center">Datum</th>
+                <th align="center">Aantal Kranten</th>
+                <th align="center">Depot Geholpen</th>
+            </tr>
+            {% for dag in week.dagen %}
+            <tr>
+                <td align="center">{{ dag.dagnaam }}</td>
+                <td align="center">{{ dag.datum }}</td>
+                {% if dag.id %}
+                <input type="hidden" name="id_{{ dag.id }}" value="{{ dag.id }}">
+                <td align="center">
+                    <input type="number" name="aantal_{{ dag.id }}" value="{{ dag.aantal }}" min="0">
+                </td>
+                <td align="center">
+                    <input type="checkbox" name="depot_{{ dag.id }}" {{ 'checked' if dag.depot else '' }}>
+                </td>
+                {% else %}
+                <td align="center">-</td>
+                <td align="center">-</td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </table>
+        <br>
+        {% endfor %}
+
+    </form>
+
+</body>
+</html>

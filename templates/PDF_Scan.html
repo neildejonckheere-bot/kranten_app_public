@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Scan</title>
+</head>
+<body>
+    <h1>Kranten Help programma</h1>
+    <hr>
+
+    <!--navigatie knoppen bovenaan de pagina-->
+    <a href="{{ url_for('index') }}"><button>Home</button></a>
+    <a href="{{ url_for('Geld') }}"><button>Geld</button></a>
+    <a href="{{ url_for('Lijst_Klanten') }}"><button>Lijst_Klanten</button></a>
+    <a href="{{ url_for('Lijst_Kranten') }}"><button>Lijst_Kranten</button></a>
+    <a href="{{ url_for('PDF_Scan') }}"><button>PDF_Scan</button></a>
+    <a href="{{ url_for('Ronde_Weekdag') }}"><button>Ronde Weekdag</button></a>
+    <a href="{{ url_for('Ronde_Zaterdag') }}"><button>Ronde Zaterdag</button></a>
+
+    <h1>PDF Scan</h1>
+    <hr>
+    <p><strong>Let op:</strong> dit systeem herkent adressen alleen op basis van <strong>straatnamen</strong>. Klantnamen worden niet gebruikt. Een data error betekent dat de straatnaam in de PDF niet voorkomt in de klantenlijst.</p>
+
+    <!-- upload formulier: selecteer één of meerdere PDFs van je PC -->
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="bestanden" accept=".pdf" multiple>
+        <button type="submit">Upload en scan</button>
+    </form>
+
+    <!-- bevestigingsknop: stuurt data naar de database en verplaatst PDFs naar archief -->
+    <!-- TODO: database schrijven en bestandsverplaatsing zijn nog niet geïmplementeerd -->
+    <form method="POST" action="{{ url_for('html_Importeer') }}" style="display:inline">
+        <button type="submit">***Bevestig en importeer naar database ***werkt nog niet***</button>
+    </form>
+
+    <!-- reset knop: verwijdert alle PDFs uit de uploadmap en laadt de pagina opnieuw -->
+    <form method="POST" action="{{ url_for('html_Reset') }}" style="display:inline">
+        <button type="submit">Reset</button>
+    </form>
+
+    <br>
+
+    {% if overzicht %}
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>PDF</th>
+            <th>Datum</th>
+            <th>Aantal Gevonden</th>
+            <th>Data errors</th>
+        </tr>
+        {% for o in overzicht %}
+        <tr>
+            <td>{{ o.naam }}</td>
+            <td>{{ o.datum }}</td>
+            <td>{{ o.aantal }}</td>
+            <td>{{ o.fouten }}</td>
+        </tr>
+        {% endfor %}
+        <tr>
+            <td><strong>Totaal</strong></td>
+            <td></td>
+            <td><strong>{{ resultaten | length }}</strong></td>
+            <td><strong>{{ resultaten | selectattr('data_error') | list | count }}</strong></td>
+        </tr>
+    </table>
+    <br>
+    {% endif %}
+
+    {% set fouten = resultaten | selectattr('data_error') | list %}
+    {% if fouten %}
+    <h3>Data errors — straat niet gevonden in klantenlijst</h3>
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>BD#</th>
+            <th>Originele lijn</th>
+            <th>Krant</th>
+        </tr>
+        {% for r in fouten %}
+        <tr style="background-color: #ffcccc;">
+            <td>{{ r.bd_nummer }}</td>
+            <td>{{ r.raw }}</td>
+            <td>{{ r.krant }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    {% elif resultaten %}
+    <p>Geen data errors gevonden.</p>
+    {% endif %}
+
+</body>
+</html>

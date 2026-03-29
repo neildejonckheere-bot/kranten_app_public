@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lijst Kranten</title>
+    <style>
+        .edit-input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: center;
+            font-size: inherit;
+            font-family: inherit;
+        }
+        .edit-input:focus {
+            outline: 1px solid #999;
+            background: #fffde7;
+        }
+        input[type="color"].edit-input {
+            width: 50px;
+            height: 24px;
+            padding: 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Kranten Help programma</h1>
+    <hr>
+
+    <!--navigatie knoppen bovenaan de pagina-->
+    <a href="{{ url_for('index') }}"><button>Home</button></a>
+    <a href="{{ url_for('Geld') }}"><button>Geld</button></a>
+    <a href="{{ url_for('Lijst_Klanten') }}"><button>Lijst_Klanten</button></a>
+    <a href="{{ url_for('Lijst_Kranten') }}"><button>Lijst_Kranten</button></a>
+    <a href="{{ url_for('PDF_Scan') }}"><button>PDF_Scan</button></a>
+    <a href="{{ url_for('Ronde_Weekdag') }}"><button>Ronde Weekdag</button></a>
+    <a href="{{ url_for('Ronde_Zaterdag') }}"><button>Ronde Zaterdag</button></a>
+
+    <br><br>
+
+    <!-- bewerkformulier voor bestaande kranten -->
+    <form action="/Lijst_Kranten/Opslaan" method="POST">
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>Krant</th>
+            <th>BD Afkorting</th>
+            <th>Mijn Afkorting</th>
+            <th>Kleur</th>
+            <th>Ma</th>
+            <th>Di</th>
+            <th>Wo</th>
+            <th>Do</th>
+            <th>Vr</th>
+            <th>Za</th>
+            <th></th>
+        </tr>
+
+        {% for k in kranten %}
+        <input type="hidden" name="id_{{ k[0] }}" value="{{ k[0] }}">
+        <tr align="center">
+            <td align="left"><input class="edit-input" type="text" name="krant_{{ k[0] }}" value="{{ k[1] }}" style="text-align:left"></td>
+            <td><input class="edit-input" type="text" name="bd_{{ k[0] }}" value="{{ k[2] }}"></td>
+            <td><input class="edit-input" type="text" name="mijn_{{ k[0] }}" value="{{ k[3] }}"></td>
+            <td style="background-color: {{ k[4] }};"><input class="edit-input" type="color" name="kleur_{{ k[0] }}" value="{{ k[4] }}"></td>
+            <td><input type="checkbox" name="ma_{{ k[0] }}" {{ 'checked' if k[5] else '' }}></td>
+            <td><input type="checkbox" name="di_{{ k[0] }}" {{ 'checked' if k[6] else '' }}></td>
+            <td><input type="checkbox" name="wo_{{ k[0] }}" {{ 'checked' if k[7] else '' }}></td>
+            <td><input type="checkbox" name="do_{{ k[0] }}" {{ 'checked' if k[8] else '' }}></td>
+            <td><input type="checkbox" name="vr_{{ k[0] }}" {{ 'checked' if k[9] else '' }}></td>
+            <td><input type="checkbox" name="za_{{ k[0] }}" {{ 'checked' if k[10] else '' }}></td>
+            <td>
+                <form action="/Lijst_Kranten/Verwijderen" method="POST" style="display:inline">
+                    <input type="hidden" name="id" value="{{ k[0] }}">
+                    <button type="submit" onclick="return confirm('{{ k[1] }} verwijderen?')">Verwijder</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    <button type="submit">Wijzigingen opslaan</button>
+    </form>
+
+    <br><hr><br>
+
+    <!-- invoerformulier voor nieuwe krant -->
+    <form action="/Lijst_Kranten/Toevoegen" method="POST">
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>Krant</th>
+            <th>BD Afkorting</th>
+            <th>Mijn afkorting</th>
+            <th>Kleur</th>
+            <th>Ma</th>
+            <th>Di</th>
+            <th>Wo</th>
+            <th>Do</th>
+            <th>Vr</th>
+            <th>Za</th>
+        </tr>
+        <tr align="center">
+            <td><input type="text" name="krant" required></td>
+            <td><input type="text" name="bd_afkorting"></td>
+            <td><input type="text" name="mijn_afkorting"></td>
+            <td><input type="color" name="kleur" value="#ffffff"></td>
+            <td><input type="checkbox" name="maandag"></td>
+            <td><input type="checkbox" name="dinsdag"></td>
+            <td><input type="checkbox" name="woensdag"></td>
+            <td><input type="checkbox" name="donderdag"></td>
+            <td><input type="checkbox" name="vrijdag"></td>
+            <td><input type="checkbox" name="zaterdag"></td>
+        </tr>
+    </table>
+    <br>
+    <button type="submit">Voeg krant toe</button>
+    </form>
+
+</body>
+</html>

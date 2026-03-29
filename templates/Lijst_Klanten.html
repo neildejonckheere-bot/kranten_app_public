@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lijst Klanten</title>
+</head>
+<body>
+    <h1>Kranten Help programma</h1>
+    <hr>
+
+    <!--navigatie knoppen bovenaan de pagina-->
+    <a href="{{ url_for('index') }}"><button>Home</button></a>
+    <a href="{{ url_for('Geld') }}"><button>Geld</button></a>
+    <a href="{{ url_for('Lijst_Klanten') }}"><button>Lijst_Klanten</button></a>
+    <a href="{{ url_for('Lijst_Kranten') }}"><button>Lijst_Kranten</button></a>
+    <a href="{{ url_for('PDF_Scan') }}"><button>PDF_Scan</button></a>
+    <a href="{{ url_for('Ronde_Weekdag') }}"><button>Ronde Weekdag</button></a>
+    <a href="{{ url_for('Ronde_Zaterdag') }}"><button>Ronde Zaterdag</button></a>
+
+    <h1>Lijst Klanten</h1>
+    <hr>
+
+    <input type="text" id="zoek" placeholder="Zoek op naam of straat..." style="width:300px; padding:6px; margin-bottom:10px;">
+
+    <table border="1" cellpadding="5" id="klanten-tabel">
+        <tr>
+            <th>Naam</th>
+            <th>Straat</th>
+            <th>Huisnummer</th>
+            <th>Postcode</th>
+            <th>Stad</th>
+            <th></th>
+            <th></th>
+        </tr>
+        {% for k in klanten %}
+        <tr>
+            <td>{{ k[1] }}</td>
+            <td>{{ k[2] }}</td>
+            <td>{{ k[3] }}</td>
+            <td>{{ k[4] }}</td>
+            <td>{{ k[5] }}</td>
+            <td>
+                <a href="{{ url_for('Klant_Edit', klant_id=k[0]) }}"><button>Bewerk</button></a>
+            </td>
+            <td>
+                <form action="/Klant/Verwijderen" method="POST" style="display:inline">
+                    <input type="hidden" name="id" value="{{ k[0] }}">
+                    <button type="submit" onclick="return confirm('{{ k[1] }} verwijderen?')">Verwijder</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <script>
+        document.getElementById('zoek').addEventListener('input', function () {
+            const term = this.value.toLowerCase();
+            const rijen = document.querySelectorAll('#klanten-tabel tr:not(:first-child)');
+            rijen.forEach(rij => {
+                const tekst = rij.textContent.toLowerCase();
+                rij.style.display = tekst.includes(term) ? '' : 'none';
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Kranten Help programma</h1>
+    <hr>
+
+    <!--navigatie knoppen bovenaan de pagina-->
+    <a href="{{ url_for('index') }}"><button>Home</button></a>
+    <a href="{{ url_for('Geld') }}"><button>Geld</button></a>
+    <a href="{{ url_for('Lijst_Klanten') }}"><button>Lijst_Klanten</button></a>
+    <a href="{{ url_for('Lijst_Kranten') }}"><button>Lijst_Kranten</button></a>
+    <a href="{{ url_for('PDF_Scan') }}"><button>PDF_Scan</button></a>
+    <a href="{{ url_for('Ronde_Weekdag') }}"><button>Ronde Weekdag</button></a>
+    <a href="{{ url_for('Ronde_Zaterdag') }}"><button>Ronde Zaterdag</button></a>
+
+        <h1>Geld In</h1>
+    <hr>
+
+    <h2>Weekoverzicht</h2>
+    <table border="1">
+        <tr>
+            <th align="center">Week</th>
+            <th align="center">Totaal</th>
+            <th align="center">Totaal Gedragen</th>
+            <th align="center">Kranten €</th>
+            <th align="center">Depot €</th>
+        </tr>
+        {% for week in wekelijkse_data %}
+        <tr>
+            <td align="center">{{ week.iso_year }} - week {{ week.iso_week }}</td>
+            <td align="center">€ {{ week.total }}</td>
+            <td align="center">{{ week.Amount_Delivered }}</td>
+            <td align="center">€ {{ week.newspapers_earned }}</td>
+            <td align="center">€ {{ week.depot_earned }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    <a href="{{ url_for('Geld_Edit') }}"><button>Bewerk leveringen</button></a>
+
+    <hr>
+
+    <h2>Levering Invoeren</h2>
+    <form action="/levering-toevoegen" method="POST">
+        <label for="datum">Datum:</label>
+        <input type="date" id="datum" name="datum" value="{{ vandaag }}">
+        <label for="aantal">Aantal kranten:</label>
+        <input type="number" id="aantal" name="aantal" min="0" required>
+        <label for="depotHelp">Heb je helpen klaarleggen?: </label>
+        <input type="checkbox" id="depotHelp" name="helped_depot" checked>
+        <button type="submit">Opslaan</button>
+    </form>
+    <h5>geef op hoeveel kranten je geleverd hebt</h5>
+    
+
+    <hr>
+
+
+    <h2>€/krant</h2>
+    <h3>Huidig Tarief: € {{ huidig_tarief }}/Krant</h3>
+    <form action="/rate-toevoegen" method="POST">
+        <label for="datum2">Datum:</label>
+        <input type="date" id="datum2" name="datum" value="{{ vandaag }}">
+        <label for="hoeveelheid">€/krant:</label>
+        <input type="number" step="0.01" id="hoeveelheid" name="hoeveelheid" min="0" required>
+        <button type="submit">Opslaan</button>
+    </form>
+    <h5>geef op als er een verandering is van je €/krant</h5>
+
+
+    <hr>
+
+
+
+</body>
+</html>
+
+
+
+
+
+
+</body>
+
+</html>

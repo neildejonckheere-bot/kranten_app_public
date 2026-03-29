@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verwachte Ronde Zaterdag</title>
+    <style>
+        #ronde-lijst {
+            list-style: none;
+            padding: 0;
+            width: 500px;
+        }
+        #ronde-lijst li {
+            padding: 8px 12px;
+            margin: 4px 0;
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            cursor: grab;
+            user-select: none;
+        }
+        #ronde-lijst li:active {
+            cursor: grabbing;
+        }
+        .sortable-ghost {
+            background: #d0e8ff;
+            border: 1px dashed #66aaff;
+        }
+    </style>
+</head>
+<body>
+    <h1>Kranten Help programma</h1>
+    <hr>
+
+    <!--navigatie knoppen bovenaan de pagina-->
+    <a href="{{ url_for('index') }}"><button>Home</button></a>
+    <a href="{{ url_for('Geld') }}"><button>Geld</button></a>
+    <a href="{{ url_for('Lijst_Klanten') }}"><button>Lijst_Klanten</button></a>
+    <a href="{{ url_for('Lijst_Kranten') }}"><button>Lijst_Kranten</button></a>
+    <a href="{{ url_for('PDF_Scan') }}"><button>PDF_Scan</button></a>
+    <a href="{{ url_for('Ronde_Weekdag') }}"><button>Ronde Weekdag</button></a>
+    <a href="{{ url_for('Ronde_Zaterdag') }}"><button>Ronde Zaterdag</button></a>
+
+
+    <h1>Verwachte Ronde - Zaterdag</h1>
+    <hr>
+
+    <form action="/Ronde/Zaterdag/Sync" method="POST" style="display:inline">
+        <button type="submit" onclick="return confirm('Nieuwe klanten toevoegen vanuit abonnementen?')">Sync met abonnementen</button>
+    </form>
+    <form action="/Ronde/Zaterdag/Opruimen" method="POST" style="display:inline">
+        <button type="submit" onclick="return confirm('Klanten zonder abonnement verwijderen uit de route?')">Opruimen</button>
+    </form>
+
+    <br><br>
+
+    <form action="/Ronde/Zaterdag/Opslaan" method="POST" id="ronde-form">
+        <ul id="ronde-lijst">
+            {% for stop in ronde %}
+            <li data-id="{{ stop[0] }}">
+                <strong>{{ loop.index }}.</strong> {{ stop[3] }} — {{ stop[4] }} {{ stop[5] }}
+                <a href="{{ url_for('Klant_Edit', klant_id=stop[2]) }}" style="margin-left:10px"><button type="button">Bewerk</button></a>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <input type="hidden" name="volgorde" id="volgorde-input">
+
+        <br>
+        <button type="submit">Volgorde opslaan</button>
+        <a href="{{ url_for('index') }}"><button type="button">Terug</button></a>
+    </form>
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+    <script>
+        const lijst = document.getElementById('ronde-lijst');
+        const input = document.getElementById('volgorde-input');
+
+        Sortable.create(lijst, {
+            animation: 150,
+            ghostClass: 'sortable-ghost',
+            onEnd: updateNumbers
+        });
+
+        function updateNumbers() {
+            const items = lijst.querySelectorAll('li');
+            items.forEach((item, index) => {
+                item.querySelector('strong').textContent = (index + 1) + '.';
+            });
+        }
+
+        document.getElementById('ronde-form').addEventListener('submit', function () {
+            const ids = [...lijst.querySelectorAll('li')].map(li => li.dataset.id);
+            input.value = ids.join(',');
+        });
+    </script>
+
+</body>
+</html>

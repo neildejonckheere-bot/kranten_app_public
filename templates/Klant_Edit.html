@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klant Bewerken</title>
+</head>
+<body>
+    <h1>Kranten Help programma</h1>
+    <hr>
+
+    <!--navigatie knoppen bovenaan de pagina-->
+    <a href="{{ url_for('index') }}"><button>Home</button></a>
+    <a href="{{ url_for('Geld') }}"><button>Geld</button></a>
+    <a href="{{ url_for('Lijst_Klanten') }}"><button>Lijst_Klanten</button></a>
+    <a href="{{ url_for('Lijst_Kranten') }}"><button>Lijst_Kranten</button></a>
+    <a href="{{ url_for('PDF_Scan') }}"><button>PDF_Scan</button></a>
+    <a href="{{ url_for('Ronde_Weekdag') }}"><button>Ronde Weekdag</button></a>
+    <a href="{{ url_for('Ronde_Zaterdag') }}"><button>Ronde Zaterdag</button></a>
+
+    <h1>Klant Bewerken — {{ klant[1] }}</h1>
+    <hr>
+
+    <!-- klantgegevens -->
+    <h2>Gegevens</h2>
+    <form action="/Klant/Opslaan" method="POST">
+        <input type="hidden" name="id" value="{{ klant[0] }}">
+        <table cellpadding="6">
+            <tr>
+                <td><label>Naam</label></td>
+                <td><input type="text" name="naam" value="{{ klant[1] }}" style="width:250px"></td>
+            </tr>
+            <tr>
+                <td><label>Straat</label></td>
+                <td><input type="text" name="straat" value="{{ klant[2] }}" style="width:250px"></td>
+            </tr>
+            <tr>
+                <td><label>Huisnummer</label></td>
+                <td><input type="text" name="huisnummer" value="{{ klant[3] }}" style="width:100px"></td>
+            </tr>
+            <tr>
+                <td><label>Postcode</label></td>
+                <td><input type="number" name="postcode" value="{{ klant[4] }}" style="width:100px"></td>
+            </tr>
+            <tr>
+                <td><label>Stad</label></td>
+                <td><input type="text" name="stad" value="{{ klant[5] }}" style="width:250px"></td>
+            </tr>
+        </table>
+        <br>
+        <button type="submit">Gegevens opslaan</button>
+        <a href="{{ url_for('Lijst_Klanten') }}"><button type="button">Terug</button></a>
+    </form>
+
+    <br><hr><br>
+
+    <!-- kranten abonnementen -->
+    <h2>Kranten Abonnementen</h2>
+    <p>Vink de dagen aan waarop deze klant een krant krijgt. Laat alles leeg om een abonnement te verwijderen.</p>
+    <form action="/Klant/Kranten/Opslaan" method="POST">
+        <input type="hidden" name="klant_id" value="{{ klant[0] }}">
+        <table border="1" cellpadding="5">
+            <tr>
+                <th>Krant</th>
+                <th>Ma</th>
+                <th>Di</th>
+                <th>Wo</th>
+                <th>Do</th>
+                <th>Vr</th>
+                <th>Za</th>
+                <th>Pauze</th>
+                <th>Reden pauze</th>
+            </tr>
+            {% set dagen = ['ma', 'di', 'wo', 'do', 'vr', 'za'] %}
+            {% for k in kranten_met_links %}
+            <tr align="center">
+                <td align="left">{{ k.naam }}</td>
+                {% for i in range(6) %}
+                <td>
+                    {% if k.beschikbaar[i] %}
+                        <input type="checkbox" name="{{ dagen[i] }}_{{ k.id }}" {{ 'checked' if k.dagen[i] }}>
+                    {% else %}
+                        <span style="color:#ccc">—</span>
+                    {% endif %}
+                </td>
+                {% endfor %}
+                <td><input type="checkbox" name="pauze_{{ k.id }}" {{ 'checked' if k.pauze }}></td>
+                <td><input type="text" name="reden_{{ k.id }}" value="{{ k.pauze_reden or '' }}" style="width:150px"></td>
+            </tr>
+            {% endfor %}
+        </table>
+        <br>
+        <button type="submit">Abonnementen opslaan</button>
+    </form>
+
+    <br><hr><br>
+
+    <!-- groepen -->
+    <h2>Groepen</h2>
+    <form action="/Klant/Groepen/Opslaan" method="POST">
+        <input type="hidden" name="klant_id" value="{{ klant[0] }}">
+        <table border="1" cellpadding="5">
+            <tr>
+                <th>Groep</th>
+                <th>Kleur</th>
+                <th>Lid</th>
+            </tr>
+            {% for g in groepen_met_links %}
+            <tr>
+                <td>{{ g.naam }}</td>
+                <td style="background-color: {{ g.kleur }};">{{ g.kleur }}</td>
+                <td align="center"><input type="checkbox" name="groep_{{ g.id }}" {{ 'checked' if g.lid }}></td>
+            </tr>
+            {% endfor %}
+        </table>
+        <br>
+        <button type="submit">Groepen opslaan</button>
+    </form>
+
+    <br><hr><br>
+
+    <!-- aliassen -->
+    <h2>Aliassen</h2>
+    <p>Namen waaronder deze klant voorkomt in de PDF van de werkgever. Nodig voor de kruisverwijzing met de verwachte ronde.</p>
+    {% if aliassen %}
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>Alias</th>
+            <th></th>
+        </tr>
+        {% for a in aliassen %}
+        <tr>
+            <td>{{ a[2] }}</td>
+            <td>
+                <form action="/Klant/Alias/Verwijderen" method="POST" style="display:inline">
+                    <input type="hidden" name="alias_id" value="{{ a[0] }}">
+                    <input type="hidden" name="klant_id" value="{{ klant[0] }}">
+                    <button type="submit" onclick="return confirm('Alias &quot;{{ a[2] }}&quot; verwijderen?')">Verwijder</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br>
+    {% endif %}
+
+    <form action="/Klant/Alias/Toevoegen" method="POST">
+        <input type="hidden" name="klant_id" value="{{ klant[0] }}">
+        <input type="text" name="alias" placeholder="Nieuwe alias..." style="width:250px">
+        <button type="submit">Toevoegen</button>
+    </form>
+
+</body>
+</html>
