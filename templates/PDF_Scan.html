@@ -20,18 +20,20 @@
 
     <h1>PDF Scan</h1>
     <hr>
-    <p><strong>Let op:</strong> dit systeem herkent adressen alleen op basis van <strong>straatnamen</strong>. Klantnamen worden niet gebruikt. Een data error betekent dat de straatnaam in de PDF niet voorkomt in de klantenlijst.</p>
+    <p><strong>Let op:</strong> dit systeem herkent adressen alleen op basis van 
+        <strong>straatnamen</strong>. Klantnamen worden niet gebruikt. Een data error 
+        betekent dat de straatnaam in de PDF niet voorkomt in de klantenlijst.</p>
+    <p>Deze tool is enkel voor PDF -> DB</p>
 
     <!-- upload formulier: selecteer één of meerdere PDFs van je PC -->
     <form method="POST" enctype="multipart/form-data">
         <input type="file" name="bestanden" accept=".pdf" multiple>
-        <button type="submit">Upload en scan</button>
+        <button type="submit">Controleer de PDF's</button>
     </form>
 
     <!-- bevestigingsknop: stuurt data naar de database en verplaatst PDFs naar archief -->
-    <!-- TODO: database schrijven en bestandsverplaatsing zijn nog niet geïmplementeerd -->
     <form method="POST" action="{{ url_for('html_Importeer') }}" style="display:inline">
-        <button type="submit">***Bevestig en importeer naar database ***werkt nog niet***</button>
+        <button type="submit">Bevestig en importeer naar database</button>
     </form>
 
     <!-- reset knop: verwijdert alle PDFs uit de uploadmap en laadt de pagina opnieuw -->

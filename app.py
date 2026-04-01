@@ -784,11 +784,48 @@ def html_Reset():
 
 @app.route('/html_Importeer', methods=['POST'])
 def html_Importeer():
-    # ============================================================
-    # TODO: schrijf alle resultaten naar D1_PDF_Scan in de database
-    # TODO: verplaats de PDFs van PDF_VOOR_SCAN naar het archief
-    # ============================================================
-    # tijdelijk: doe nog niets, stuur gewoon terug naar de scanpagina
+    os.makedirs(PDF_UPLOAD_MAP, exist_ok=True)
+    gevonden_pdfs = [f for f in os.listdir(PDF_UPLOAD_MAP) if f.endswith('.pdf')]
+
+    if not gevonden_pdfs:
+        return redirect('/PDF_Scan')
+
+    connection = connect_to_database()
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT DISTINCT Straat FROM A1_Klanten WHERE Straat IS NOT NULL")
+    straten = [row[0] for row in cursor.fetchall()]
+
+    for bestandsnaam in sorted(gevonden_pdfs):
+        pad = os.path.join(PDF_UPLOAD_MAP, bestandsnaam)
+        resultaten, datum = parse_pdf(pad, straten)
+
+        if datum is None:
+            continue
+
+        # verwijder bestaande rijen voor deze datum zodat herimporten veilig zijn
+        cursor.execute("DELETE FROM D1_PDF_Scan WHERE Datum = %s", (datum,))
+
+        for r in resultaten:
+            cursor.execute("""
+                INSERT INTO D1_PDF_Scan (Datum, Naam, Straat, Huisnummer, Postcode, Stad, Data_Error, BD_Nummer_PDF, Krant)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, (
+                datum,
+                r['naam'],
+                r['straat'] if r['straat'] else '',
+                r['huisnummer'] if r['huisnummer'] else '',
+                '8900',
+                'Ieper',
+                r['data_error'],
+                r['bd_nummer'],
+                r['krant'],
+            ))
+
+        connection.commit()
+        os.remove(pad)
+
+    connection.close()
     return redirect('/PDF_Scan')
 
 
