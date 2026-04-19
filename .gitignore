@@ -1,5 +1,6 @@
 config.py
 __pycache__/
 PDF_VOOR_SCAN/
-
-
+claude-memory/
+venv/
+kranten app.code-workspace
